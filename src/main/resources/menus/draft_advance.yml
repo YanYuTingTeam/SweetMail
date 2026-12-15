@@ -61,7 +61,7 @@ items:
     unset: '&7未设置'
     bad-time-format: '&7[&e&l邮件&7] &f你输入的时间格式不正确!'
   定:
-    material: CLOCK
+    material: WATCH
     display: '&a&l定时发送'
     lore:
       - ''
@@ -99,7 +99,7 @@ items:
     unset: '&7未设置'
     unlimited: '&b无限制'
   返:
-    material: RED_DYE
+    material: 'INK_SACK:1'
     display: '&e&l返回'
     lore:
       - ''
@@ -107,6 +107,5 @@ items:
 # 非必选物品
 other-items:
   黑:
-    material: BLACK_STAINED_GLASS_PANE
-    #custom-model: 10000
+    material: 'STAINED_GLASS_PANE:15'
     display: '&0'

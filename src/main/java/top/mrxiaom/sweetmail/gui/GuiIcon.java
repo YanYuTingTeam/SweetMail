@@ -10,7 +10,6 @@ import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
 import top.mrxiaom.sweetmail.Messages;
 import top.mrxiaom.sweetmail.SweetMail;
 import top.mrxiaom.sweetmail.config.gui.MenuDraftConfig;
@@ -99,14 +98,9 @@ public class GuiIcon extends AbstractDraftGui {
             }
             if (slot >= size && player.hasPermission("sweetmail.icon.custom")) {
                 if (currentItem != null && !currentItem.getType().equals(Material.AIR)) {
-                    String type;
-                    ItemMeta meta = currentItem.getItemMeta();
-                    if (meta != null && ItemStackUtil.hasCustomModelData(currentItem)) {
-                        type = "!" + currentItem.getType().name().toUpperCase() + "#" +  ItemStackUtil.getCustomModelData(currentItem);
-                    } else {
-                        type = "!" + currentItem.getType().name().toUpperCase();
-                    }
-                    draft.iconKey = type;
+                    String type = "!" + currentItem.getType().name();
+                    short data = currentItem.getDurability();
+                    draft.iconKey = data == 0 ? type : type + ":" + data;
                     draft.save();
                     idle = false;
                     menu.new Gui(plugin, player).open();

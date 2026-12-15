@@ -1,15 +1,11 @@
 package top.mrxiaom.sweetmail.utils.adventure;
 
 import net.kyori.adventure.audience.Audience;
-import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
-import net.kyori.adventure.text.format.ShadowColor;
-import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
-import net.kyori.adventure.text.object.ObjectContents;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
@@ -28,30 +24,14 @@ import top.mrxiaom.sweetmail.utils.adventure.audience.AudiencePlayer;
 import java.lang.reflect.Field;
 import java.time.Duration;
 import java.util.*;
-import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 public class DefaultAdventureHandler implements IAdventureHandler, Listener {
     private static Field resolversField;
-    private static final Map<String, Consumer<Component>> tagImplMap = new HashMap<String, Consumer<Component>>() {{
-        put("shadow", c -> c.style().shadowColor(ShadowColor.none()));
-        put("font", c -> c.style().font(Key.key("default")));
-        put("gradient", c -> c.style().color(TextColor.color(255, 255, 255)));
-        put("head", c -> Component.object().contents(ObjectContents.playerHead("Steve")));
-        put("sprite", c -> Component.object().contents(ObjectContents.sprite(Key.key("blocks"), Key.key("block/stone"))));
-    }};
-    private final List<String> disabledTags = new ArrayList<>();
+    private static final List<String> disabledTags = Arrays.asList("pride", "font", "shadow", "head", "sprite");
     private final Map<UUID, AudiencePlayer> players = new HashMap<>();
     protected MiniMessage miniMessage;
     public DefaultAdventureHandler(JavaPlugin plugin) {
-        disabledTags.add("pride");
-        tagImplMap.forEach((tag, type) -> {
-            try {
-                type.accept(Component.empty());
-            } catch (LinkageError e) {
-                disabledTags.add(tag);
-            }
-        });
         miniMessage = builder().build();
         Bukkit.getPluginManager().registerEvents(this, plugin);
     }
@@ -89,11 +69,6 @@ public class DefaultAdventureHandler implements IAdventureHandler, Listener {
 
     @Override
     public @NotNull Audience of(@NotNull CommandSender sender) {
-        // Paper: 使用本地 adventure 实现
-        if (sender instanceof Audience) {
-            return (Audience) sender;
-        }
-        // Spigot: 使用转换为 BungeeCord Chat Components 发送的实现
         if (sender instanceof ConsoleCommandSender) {
             return AudienceConsole.INSTANCE;
         }

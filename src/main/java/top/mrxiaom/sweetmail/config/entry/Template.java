@@ -3,7 +3,6 @@ package top.mrxiaom.sweetmail.config.entry;
 import com.google.common.collect.Lists;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import top.mrxiaom.sweetmail.IMail;
@@ -18,9 +17,6 @@ import top.mrxiaom.sweetmail.utils.*;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -99,15 +95,6 @@ public class Template {
 
     public static void save(Player player, Draft draft, String id) {
         SweetMail plugin = SweetMail.getInstance();
-        YamlConfiguration sample = new YamlConfiguration();
-        InputStream sampleFile = plugin.getResource("templates/example.yml");
-        if (sampleFile != null) {
-            try (InputStream in = sampleFile;
-                 InputStreamReader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
-                sample.load(reader);
-            } catch (IOException | InvalidConfigurationException ignored) {
-            }
-        }
         File file = new File(plugin.getDataFolder(), "templates/" + id + ".yml");
         YamlConfiguration config = new YamlConfiguration();
         config.createSection("variables");
@@ -137,27 +124,11 @@ public class Template {
         config.set("mail.enable-placeholders", draft.advPlaceholders);
         config.set("mail.outdate-time", outdateTime);
 
-        setComments(config, sample, "variables", "mail",
-                "mail.sender",
-                "mail.icon",
-                "mail.title",
-                "mail.contents",
-                "mail.attachments",
-                "mail.outdate-time");
         try {
             Config.save(config, file);
             plugin.info("已保存玩家 " + player.getName() + " 的草稿为邮件模板 " + id);
         } catch (IOException e) {
             plugin.warn("保存草稿到模板 (" + id + ") 时出现一个异常", e);
-        }
-    }
-
-    private static void setComments(YamlConfiguration config, YamlConfiguration sample, String... keys) {
-        try {
-            for (String key : keys) {
-                config.setComments(key, sample.getComments(key));
-            }
-        } catch (LinkageError ignored) { // 1.8 not support comments
         }
     }
 

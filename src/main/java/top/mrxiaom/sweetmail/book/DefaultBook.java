@@ -22,7 +22,7 @@ import java.util.*;
 
 public class DefaultBook extends AbstractPluginHolder implements IBook, Listener {
     private boolean enableReturnWhenMove = false;
-    private boolean openForMail, openForDraft, useLegacyBook;
+    private boolean openForMail, openForDraft;
     public Map<UUID, Listener> listeners = new HashMap<>();
     public DefaultBook(SweetMail plugin) {
         super(plugin);
@@ -35,7 +35,6 @@ public class DefaultBook extends AbstractPluginHolder implements IBook, Listener
         enableReturnWhenMove = config.getBoolean("book.return-when-move");
         openForMail = config.getBoolean("book.open-for-mail", true);
         openForDraft = config.getBoolean("book.open-for-draft", true);
-        useLegacyBook = config.getBoolean("book.use-legacy-book", false);
     }
 
     @Override
@@ -49,11 +48,7 @@ public class DefaultBook extends AbstractPluginHolder implements IBook, Listener
             content.addAll(draft.content);
         }
         Book book = Util.legacyBook(content, player.getName());
-        if (useLegacyBook) {
-            Util.openBookLegacy(player, book);
-        } else {
-            Util.openBook(player, book);
-        }
+        Util.openBook(player, book);
         afterOpenBook(gui);
     }
 
@@ -62,11 +57,7 @@ public class DefaultBook extends AbstractPluginHolder implements IBook, Listener
         if (!openForMail) return;
         IGui gui = plugin.getGuiManager().getOpeningGui(player);
         Book book = mail.generateBook(player);
-        if (useLegacyBook) {
-            Util.openBookLegacy(player, book);
-        } else {
-            Util.openBook(player, book);
-        }
+        Util.openBook(player, book);
         afterOpenBook(gui);
     }
 

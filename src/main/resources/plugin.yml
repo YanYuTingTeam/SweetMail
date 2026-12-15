@@ -1,18 +1,13 @@
 name: SweetMail
 version: '${version}'
 main: top.mrxiaom.sweetmail.SweetMail
-api-version: 1.13
 softdepend:
   - Vault
   - PlaceholderAPI
   - MythicMobs
-  - ItemsAdder
   - LangUtils
-  - CraftEngine
   - ProtocolLib
 authors: [ MrXiaoM ]
-folia-supported: true
-# Dependecy artifacts ${libraries}
 commands:
   sweetmail:
     description: SweetMail main command.

@@ -1,7 +1,6 @@
 package top.mrxiaom.sweetmail.func.basic;
 
 import de.tr7zw.changeme.nbtapi.NBT;
-import de.tr7zw.changeme.nbtapi.utils.MinecraftVersion;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -14,6 +13,7 @@ import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerPickupItemEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.InventoryView;
@@ -27,7 +27,6 @@ import top.mrxiaom.sweetmail.utils.MiniMessageConvert;
 import top.mrxiaom.sweetmail.utils.Util;
 
 public class GuiManager extends AbstractPluginHolder implements Listener {
-    private final boolean hasOffHand = MinecraftVersion.isAtLeastVersion(MinecraftVersion.MC1_9_R1);
     public GuiManager(SweetMail plugin) {
         super(plugin);
         registerEvents(this);
@@ -100,12 +99,10 @@ public class GuiManager extends AbstractPluginHolder implements Listener {
 
         if (getOpeningGui(player) == null && hasFlag(e.getItem())) {
             e.setUseItemInHand(Event.Result.DENY);
-            if (hasOffHand) {
-                if (e.getHand() != null) {
-                    player.getInventory().setItem(e.getHand(), null);
-                }
-            } else {
-                player.setItemInHand(null);
+            if (e.getHand() == EquipmentSlot.HAND) {
+                player.getInventory().setItemInMainHand(null);
+            } else if (e.getHand() == EquipmentSlot.OFF_HAND) {
+                player.getInventory().setItemInOffHand(null);
             }
         }
     }

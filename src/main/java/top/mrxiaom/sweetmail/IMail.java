@@ -244,11 +244,9 @@ public abstract class IMail {
         /**
          * 设置图标，格式如下
          * <ul>
-         *     <li><code>物品ID#CustomModelData</code> - 原版物品，不输入 <code>#</code> 则不添加 CMD</li>
-         *     <li><code>itemsadder-物品ID</code> - ItemsAdder物品</li>
+         *     <li><code>物品ID:数据值</code> - 原版物品，省略数据值时使用默认值</li>
          *     <li><code>mythic-物品ID</code> - MythicMobs物品</li>
          *     <li><code>head-base64-数据值</code> - Base64格式头颅</li>
-         *     <li><code>craftengine-命名空间:物品ID</code> - CraftEngine物品</li>
          *     <li><code>neigeitems-物品ID;数据值</code> - NeigeItems物品，可不添加数据值</li>
          * </ul>
          */

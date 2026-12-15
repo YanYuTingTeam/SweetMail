@@ -49,6 +49,7 @@ public class AudiencePlayer implements Audience {
             try {
                 BaseComponent components = BungeeComponentSerializer.serialize(message);
                 player.spigot().sendMessage(ChatMessageType.ACTION_BAR, components);
+                return;
             } catch (LinkageError e) {
                 MiniMessageConvert.plugin().getLogger().log(Level.WARNING,
                         "尝试通过 BungeeCord Chat Component 发送消息时出现兼容性问题", e);
@@ -118,22 +119,12 @@ public class AudiencePlayer implements Audience {
             Key sound = stop.sound();
             if (sound != null) {
                 player.stopSound(sound.asString(), category);
-            } else {
-                try {
-                    player.stopSound(category);
-                } catch (LinkageError ignored) {
-                }
-            }
+            } else player.stopSound("", category);
         } else {
             Key sound = stop.sound();
             if (sound != null) {
                 player.stopSound(sound.asString());
-            } else {
-                try {
-                    player.stopAllSounds();
-                } catch (LinkageError ignored) {
-                }
-            }
+            } else player.stopSound("");
         }
     }
 

@@ -8,36 +8,27 @@ import com.comphenix.protocol.events.PacketContainer;
 import com.comphenix.protocol.events.PacketEvent;
 import com.comphenix.protocol.reflect.StructureModifier;
 import com.comphenix.protocol.wrappers.WrappedChatComponent;
-import de.tr7zw.changeme.nbtapi.utils.MinecraftVersion;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
 import org.bukkit.configuration.MemoryConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import top.mrxiaom.sweetmail.SweetMail;
 import top.mrxiaom.sweetmail.func.AbstractPluginHolder;
 import top.mrxiaom.sweetmail.func.basic.BaseHolder;
-import top.mrxiaom.sweetmail.utils.inventory.PaperInventoryFactory;
+import top.mrxiaom.sweetmail.utils.adventure.serializer.BungeeComponentSerializer;
 
 public class PLComponentTitle extends AbstractPluginHolder {
     ProtocolManager protocol;
-    GsonComponentSerializer gson;
     public PLComponentTitle(SweetMail plugin) {
         super(plugin);
         register();
-        if (MinecraftVersion.isAtLeastVersion(MinecraftVersion.MC1_16_R1)) {
-            gson = GsonComponentSerializer.gson();
-        } else {
-            gson = GsonComponentSerializer.colorDownsamplingGson();
-        }
         protocol = ProtocolLibrary.getProtocolManager();
     }
 
     @Override
     public void reloadConfig(MemoryConfiguration config) {
         protocol.removePacketListeners(plugin);
-        if (config.getBoolean("dependencies.ProtocolLib", true)
-        && !(plugin.getInventoryFactory() instanceof PaperInventoryFactory)) {
+        if (config.getBoolean("dependencies.ProtocolLib", true)) {
             protocol.addPacketListener(new PacketAdapter(
                     new PacketAdapter.AdapterParameteters()
                             .plugin(plugin).serverSide().optionAsync()
@@ -59,7 +50,7 @@ public class PLComponentTitle extends AbstractPluginHolder {
             Component title = ((BaseHolder) inv.getHolder()).getTitle();
             if (title == null) return;
             try {
-                String json = gson.serialize(title);
+                String json = BungeeComponentSerializer.serializeJson(title);
                 StructureModifier<WrappedChatComponent> modifier = packet.getChatComponents();
                 WrappedChatComponent component = modifier.readSafely(0);
                 component.setJson(json);

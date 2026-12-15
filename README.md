@@ -12,12 +12,9 @@
 
 ## 版本特性
 
-本插件为高版本 Minecraft 打造，更低版本会尽可能地去兼容 (计划最低兼容到 `1.8`)，以下为各 Minecraft 版本之间区别
-+ `1.13` 起进行扁平化，弃用 数字ID 和 Data值 (俗称 子ID)。如果需要使用旧版本的 子ID 特性，请在 ID 后面加冒号`:`，如 `WOOL:15`。本插件不再支持 数字ID，请使用 英文ID。
-+ `1.14` 起加入 CustomModelData。这意味着更旧的版本设置的 CustomModelData 选项将无法用于资源包模型词谓。
-+ `1.19.3` 起 Bukkit API 加入 `Translatable` 接口，可以让插件获取到物品的翻译键，使得物品原名可正常显示。这意味着更旧的版本将无法在邮件详细信息查看附件物品中文名。低版本请安装前置 [LangUtils](https://github.com/NyaaCat/LanguageUtils) 来显示原版物品名。
+此分支仅支持 Minecraft 1.12、1.12.1 和 1.12.2 的 Spigot、Paper 服务端。收件箱支持分页，点击邮件可通过原版书本界面阅读正文。
 
-资源包界面仅限 `1.16+` 的 Paper 及其衍生服务端使用，具体情况请[阅读文档](https://plugins.mcio.dev/docs/mail/resourcepack)。
+配置物品时使用 1.12 的英文材质名，需要指定数据值时可写成 `WOOL:15`。需要显示附件的本地化物品名时，可安装 [LangUtils](https://github.com/NyaaCat/LanguageUtils)。
 
 ## 草稿
 

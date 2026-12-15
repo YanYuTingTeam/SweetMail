@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.Consumer;
 
 /**
- * 方便对接 FoliaLib 的调度器接口
+ * 主线程和异步任务调度
  */
 @SuppressWarnings({"UnusedReturnValue", "unused"})
 public interface IScheduler {

@@ -12,7 +12,7 @@ ignored: []
 # 必选物品
 items:
   返:
-    material: RED_DYE
+    material: 'INK_SACK:1'
     display: '&e&l返回'
     lore:
       - ''
@@ -20,6 +20,5 @@ items:
 # 非必选物品
 other-items:
   黑:
-    material: BLACK_STAINED_GLASS_PANE
-    #custom-model: 10000
+    material: 'STAINED_GLASS_PANE:15'
     display: '&0'

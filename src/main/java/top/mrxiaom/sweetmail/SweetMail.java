@@ -11,7 +11,6 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.Plugin;
@@ -48,8 +47,7 @@ import top.mrxiaom.sweetmail.players.providers.*;
 import top.mrxiaom.sweetmail.utils.*;
 import top.mrxiaom.sweetmail.utils.inventory.BukkitInventoryFactory;
 import top.mrxiaom.sweetmail.utils.inventory.InventoryFactory;
-import top.mrxiaom.sweetmail.utils.inventory.PaperInventoryFactory;
-import top.mrxiaom.sweetmail.utils.scheduler.FoliaLibScheduler;
+import top.mrxiaom.sweetmail.utils.scheduler.BukkitTaskScheduler;
 import top.mrxiaom.sweetmail.utils.scheduler.IScheduler;
 
 import java.io.File;
@@ -88,26 +86,18 @@ public class SweetMail extends JavaPlugin implements Listener, TabCompleter, Plu
     private GuiManager guiManager = null;
     private MailDatabase database = null;
     private IEconomy economy;
-    private final ClassLoaderWrapper classLoader;
     private IBook bookImpl;
     private InventoryFactory inventoryFactory;
     private FileConfiguration config;
     private final IScheduler scheduler;
     private final List<AbstractPlayerListProvider> playerListProviders = new ArrayList<>();
-    private boolean folia;
     public SweetMail() throws Exception {
-        this.classLoader = ClassLoaderWrapper.resolve((URLClassLoader) getClassLoader());
-        this.scheduler = new FoliaLibScheduler(this, lib -> folia = lib.isFolia());
-        try {
-            //noinspection ResultOfMethodCallIgnored
-            getDescription().getLibraries();
-        } catch (LinkageError e) {
-            loadLibraries();
+        String minecraftVersion = getServer().getBukkitVersion().split("-", 2)[0];
+        if (!minecraftVersion.matches("1\\.12(?:\\.[012])?")) {
+            throw new IllegalStateException("SweetMail 仅支持 Minecraft 1.12.x，当前版本 " + minecraftVersion);
         }
-    }
-
-    public boolean isFolia() {
-        return folia;
+        loadLibraries();
+        this.scheduler = new BukkitTaskScheduler(this);
     }
 
     public IBook getBookImpl() {
@@ -175,9 +165,7 @@ public class SweetMail extends JavaPlugin implements Listener, TabCompleter, Plu
     private void loadLibraries() throws Exception {
         Logger logger = this.getLogger();
         logger.info("正在检查依赖库状态");
-        File librariesDir = ClassLoaderWrapper.isSupportLibraryLoader
-                ? new File("libraries") // 防止出现依赖版本不同的问题
-                : new File(this.getDataFolder(), "libraries");
+        File librariesDir = new File(getDataFolder(), "libraries");
         DefaultLibraryResolver resolver = new DefaultLibraryResolver(logger, librariesDir);
 
         File overrideFile = new File(getDataFolder(), ".override-libraries.yml");
@@ -218,8 +206,9 @@ public class SweetMail extends JavaPlugin implements Listener, TabCompleter, Plu
 
         List<URL> libraries = resolver.doResolve();
         logger.info("正在添加 " + libraries.size() + " 个依赖库到类加载器");
+        ClassLoaderWrapper classLoader = ClassLoaderWrapper.resolve((URLClassLoader) getClassLoader());
         for (URL library : libraries) {
-            this.classLoader.addURL(library);
+            classLoader.addURL(library);
         }
     }
 
@@ -251,7 +240,6 @@ public class SweetMail extends JavaPlugin implements Listener, TabCompleter, Plu
         return Messages.prefix.str();
     }
     private boolean onlineMode;
-    public int bundleMaxSlots;
     public boolean isOnlineMode() {
         return onlineMode;
     }
@@ -269,15 +257,7 @@ public class SweetMail extends JavaPlugin implements Listener, TabCompleter, Plu
         MinecraftVersion.disableUpdateCheck();
         MinecraftVersion.disableBStats();
         MinecraftVersion.getVersion();
-        try {
-            if (PaperInventoryFactory.test()) {
-                inventoryFactory = new PaperInventoryFactory();
-            } else {
-                inventoryFactory = new BukkitInventoryFactory();
-            }
-        } catch (Throwable ignored) {
-            inventoryFactory = new BukkitInventoryFactory();
-        }
+        inventoryFactory = new BukkitInventoryFactory();
         registerBuiltInPlayerList();
     }
 
@@ -308,15 +288,7 @@ public class SweetMail extends JavaPlugin implements Listener, TabCompleter, Plu
             warn("  https://www.minebbs.com/members/24586");
             warn("我已默认你已阅读这条消息，如果你不想在日志中看到，请编辑 plugin.yml，删除 -unstable");
         }
-        if (Util.isPresent("org.bukkit.event.server.ServerLoadEvent")) {
-            Bukkit.getPluginManager().registerEvent(org.bukkit.event.server.ServerLoadEvent.class, this,
-                    EventPriority.MONITOR, (listener, event) -> checkCompatible(), this);
-            if (!Bukkit.getOnlinePlayers().isEmpty()) {
-                checkCompatible();
-            }
-        } else {
-            checkCompatible();
-        }
+        scheduler.runTask(this::checkCompatible);
     }
 
     public void loadFunctions() {
@@ -461,9 +433,7 @@ public class SweetMail extends JavaPlugin implements Listener, TabCompleter, Plu
                 onlineMode = Bukkit.getOnlineMode();
                 break;
         }
-        bundleMaxSlots = config.getInt("bundle-max-slots", 7);
         ItemStackUtil.locale = config.getString("attachments.item.locale", "zh_CN");
-        inventoryFactory.setOffsetFont(config.getString("offset-font", "mrxiaom:sweetmail"));
         info("插件当前在 " + (onlineMode ? "在线模式": "离线模式") + " 下运行");
         reloadAllConfig(config);
     }

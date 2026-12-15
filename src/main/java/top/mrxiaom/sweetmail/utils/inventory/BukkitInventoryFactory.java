@@ -14,7 +14,4 @@ public class BukkitInventoryFactory implements InventoryFactory {
         return Bukkit.createInventory(owner, size, parsed);
     }
 
-    @Override
-    public void setOffsetFont(String font) {
-    }
 }

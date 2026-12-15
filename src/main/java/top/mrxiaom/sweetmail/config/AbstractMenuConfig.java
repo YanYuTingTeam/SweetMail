@@ -37,8 +37,6 @@ public abstract class AbstractMenuConfig<T extends IGui> extends AbstractPluginH
         public final boolean glow;
         @Nullable
         public final String display;
-        @Nullable
-        public final Integer customModel;
         public final List<String> lore;
         List<IAction> leftClick = null;
         List<IAction> rightClick = null;
@@ -46,11 +44,10 @@ public abstract class AbstractMenuConfig<T extends IGui> extends AbstractPluginH
         List<IAction> shiftRightClick = null;
         List<IAction> dropClick = null;
 
-        private Icon(String material, boolean glow, @Nullable String display, @Nullable Integer customModel, List<String> lore) {
+        private Icon(String material, boolean glow, @Nullable String display, List<String> lore) {
             this.material = material;
             this.glow = glow;
             this.display = display;
-            this.customModel = customModel;
             this.lore = lore;
         }
 
@@ -59,9 +56,6 @@ public abstract class AbstractMenuConfig<T extends IGui> extends AbstractPluginH
             if (item.getType().equals(Material.AIR)) return item;
             if (display != null) {
                 ItemStackUtil.setItemDisplayName(item, replace(PAPI.setPlaceholders(target, display), replacements));
-            }
-            if (customModel != null) {
-                ItemStackUtil.setCustomModelData(item, customModel);
             }
             if (!lore.isEmpty()) {
                 ItemStackUtil.setItemLore(item, replace(PAPI.setPlaceholders(target, lore), replacements));
@@ -104,11 +98,8 @@ public abstract class AbstractMenuConfig<T extends IGui> extends AbstractPluginH
             String material = section.getString(key + ".material", "STONE");
             boolean glow = section.getBoolean(key + ".glow", false);
             String display = section.getString(key + ".display", null);
-            Integer customModel = section.contains(key + ".custom-model")
-                    ? section.getInt(key + ".custom-model")
-                    : null;
             List<String> lore = section.getStringList(key + ".lore");
-            Icon icon = new Icon(material, glow, display, customModel, lore);
+            Icon icon = new Icon(material, glow, display, lore);
             if (commands) {
                 icon.leftClick = ActionProviders.loadActions(section, key + ".left-click-commands");
                 icon.rightClick = ActionProviders.loadActions(section, key + ".right-click-commands");

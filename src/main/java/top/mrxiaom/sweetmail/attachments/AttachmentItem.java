@@ -3,7 +3,6 @@ package top.mrxiaom.sweetmail.attachments;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
-import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryAction;
@@ -23,24 +22,10 @@ import top.mrxiaom.sweetmail.utils.Util;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.UUID;
 
 public class AttachmentItem implements IAttachment {
     public static final String PERM = "sweetmail.attachment.item";
     private final ItemStack item;
-    private static final boolean hasSetOwnerMethod;
-
-    static {
-        boolean supportSetOwner = false;
-        try {
-            Item.class.getDeclaredMethod("setOwner", UUID.class);
-            supportSetOwner = true;
-        } catch (NoSuchMethodException e) {
-            // no-op
-        }
-        hasSetOwnerMethod = supportSetOwner;
-    }
-
     private AttachmentItem(ItemStack item) {
         this.item = item.clone();
     }
@@ -61,16 +46,12 @@ public class AttachmentItem implements IAttachment {
 
         World world = player.getWorld();
         Location location = player.getLocation();
-        Location loc = new Location(world, location.getBlockX() + 0.5, location.getY() + 1.0, location.getBlockZ() + 0.5);
-        SweetMail.getInstance().getScheduler().runAtLocation(loc, () -> {
+        SweetMail.getInstance().getScheduler().runTask(() -> {
             for (ItemStack i : last) {
                 if (i == null || i.getType().equals(Material.AIR) || i.getAmount() <= 0) {
                     continue;
                 }
-                Item item = world.dropItem(location, i);
-                if (hasSetOwnerMethod) {
-                    item.setOwner(player.getUniqueId());
-                }
+                world.dropItem(location, i);
             }
         });
     }

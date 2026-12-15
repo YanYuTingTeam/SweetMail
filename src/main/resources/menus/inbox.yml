@@ -126,8 +126,7 @@ items:
 # 非必选物品
 other-items:
   黑:
-    material: BLACK_STAINED_GLASS_PANE
-    #custom-model: 10000
+    material: 'STAINED_GLASS_PANE:15'
     display: '&0'
   无:
     material: AIR

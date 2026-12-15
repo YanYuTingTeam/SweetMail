@@ -3,40 +3,25 @@ package top.mrxiaom.sweetmail.utils;
 import com.google.common.collect.Lists;
 import com.google.common.io.ByteArrayDataOutput;
 import de.tr7zw.changeme.nbtapi.NBT;
-import de.tr7zw.changeme.nbtapi.NBTCompound;
-import de.tr7zw.changeme.nbtapi.NBTContainer;
-import de.tr7zw.changeme.nbtapi.NBTReflectionUtil;
 import de.tr7zw.changeme.nbtapi.iface.ReadWriteNBT;
-import de.tr7zw.changeme.nbtapi.utils.MinecraftVersion;
-import de.tr7zw.changeme.nbtapi.utils.nmsmappings.ReflectionMethod;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.inventory.Book;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
-import org.bukkit.GameMode;
-import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.BookMeta;
-import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import top.mrxiaom.sweetmail.Messages;
 import top.mrxiaom.sweetmail.SweetMail;
 import top.mrxiaom.sweetmail.api.IAdventureHandler;
-import top.mrxiaom.sweetmail.depend.ItemsAdder;
 import top.mrxiaom.sweetmail.depend.Mythic;
 import top.mrxiaom.sweetmail.depend.PAPI;
 import top.mrxiaom.sweetmail.utils.adventure.DefaultAdventureHandler;
-import top.mrxiaom.sweetmail.utils.adventure.serializer.legacy.LegacyComponentSerializer;
-import top.mrxiaom.sweetmail.utils.diapatcher.BukkitDispatcher;
-import top.mrxiaom.sweetmail.utils.diapatcher.FoliaDispatcher;
-import top.mrxiaom.sweetmail.utils.diapatcher.ICommandDispatcher;
 
 import java.io.*;
 import java.time.Duration;
@@ -49,51 +34,24 @@ import java.util.function.Consumer;
 
 public class Util {
     private static IAdventureHandler handler;
-    private static ICommandDispatcher dispatcher;
     private static PlayerNameCache playerNameCache;
 
     public static void init(SweetMail plugin) {
-        if (plugin.isFolia()) {
-            dispatcher = new FoliaDispatcher(plugin.getScheduler());
-        } else {
-            dispatcher = BukkitDispatcher.INSTANCE;
-        }
-        try {
-            handler = new DefaultAdventureHandler(plugin);
-            MiniMessageConvert.init(plugin, handler);
-        } catch (LinkageError e) {
-            plugin.warn(plugin.getName() + " 的 adventure 相关库似乎出现了依赖冲突问题，请参考以下链接进行解决");
-            plugin.warn("https://plugins.mcio.dev/elopers/base/resolver-override");
-            throw e;
-        }
+        handler = new DefaultAdventureHandler(plugin);
+        MiniMessageConvert.init(plugin, handler);
         playerNameCache = new PlayerNameCache(plugin);
         PAPI.init();
-        ItemsAdder.init();
         Mythic.load();
         ItemStackUtil.init();
     }
 
     public static void dispatchCommand(@NotNull CommandSender sender, @NotNull String commandLine) {
-        dispatcher.dispatchCommand(sender, commandLine);
+        Bukkit.dispatchCommand(sender, commandLine);
     }
 
-    /**
-     * 获取 Inventory 的 InventoryHolder 实例
-     * @return 在 Folia 服务端，如果是 BlockInventoryHolder，会因为异步调用方块而报错。该报错会被捕捉，返回 <code>null</code>。
-     */
     @Nullable
-    public static InventoryHolder getHolder(@NotNull Inventory inv) {
-        // 因为 Folia 非要找存在感，把日志打出来，所以需要增加额外判定
-        try {
-            // 这个 getLocation() 在 1.9 加入，所以只要这里报错，也可以放心调用 .getHolder()
-            if (inv.getLocation() != null) return null;
-        } catch (Throwable ignored) {
-        }
-        try {
-            return inv.getHolder();
-        } catch (Throwable ignored) { // fuck folia
-            return null;
-        }
+    public static InventoryHolder getHolder(Inventory inv) {
+        return inv.getHolder();
     }
 
     public static List<Character> toCharList(String s) {
@@ -149,10 +107,6 @@ public class Util {
     }
 
     public static Audience adventure(CommandSender sender) {
-        // Paper
-        if (sender instanceof Audience) {
-            return (Audience) sender;
-        }
         return handler.of(sender);
     }
 
@@ -174,38 +128,12 @@ public class Util {
     }
 
     public static void openBook(Player player, Book book) {
-        SweetMail.getInstance().getScheduler().closeInventory(player);
-        adventure(player).openBook(book);
+        BookPreview1_12.open(player, book);
     }
 
-    @SuppressWarnings({"deprecation", "ConstantValue"})
+    @Deprecated
     public static void openBookLegacy(Player player, Book book) {
-        SweetMail.getInstance().getScheduler().closeInventory(player);
-        ItemStack bookItem = new ItemStack(Material.WRITTEN_BOOK);
-        ItemMeta m = bookItem.getItemMeta();
-        if (m instanceof BookMeta) {
-            BookMeta meta = (BookMeta) m;
-            LegacyComponentSerializer legacy = LegacyComponentSerializer.legacySection();
-            meta.setTitle(legacy.serialize(book.title()));
-            meta.setAuthor(legacy.serialize(book.author()));
-            for (Component page : book.pages()) {
-                meta.addPage(legacy.serialize(page));
-            }
-            bookItem.setItemMeta(meta);
-            if (MinecraftVersion.isAtLeastVersion(MinecraftVersion.MC1_8_R3)) {
-                player.openBook(bookItem);
-            } else {
-                if (player.getGameMode().equals(GameMode.CREATIVE)) {
-                    ItemStack itemInHand = player.getItemInHand();
-                    if (itemInHand != null && !itemInHand.getType().equals(Material.AIR)) {
-                        Messages.legacy__1_7_10__need_empty_hand.tm(player);
-                        return;
-                    }
-                }
-                Util_v1_7_R4.openBook(SweetMail.getInstance(), player, bookItem);
-                Messages.legacy__1_7_10__need_right_click.tm(player);
-            }
-        }
+        openBook(player, book);
     }
 
     public static void sendMessage(CommandSender sender, String message) {
@@ -357,18 +285,8 @@ public class Util {
     }
 
     public static ItemStack modify(ItemStack item, Consumer<ReadWriteNBT> consumer) {
-        if (MinecraftVersion.isAtLeastVersion(MinecraftVersion.MC1_8_R3)) {
-            NBT.modify(item, consumer::accept);
-            return item;
-        } else {
-            Object nmsItem;
-            nmsItem = ReflectionMethod.ITEMSTACK_NMSCOPY.run(null, item);
-            NBTContainer nbt = NBTReflectionUtil.convertNMSItemtoNBTCompound(nmsItem);
-            NBTCompound tag = nbt.getOrCreateCompound("tag");
-            consumer.accept(tag);
-            nmsItem = NBTReflectionUtil.convertNBTCompoundtoNMSItem(nbt);
-            return  (ItemStack) ReflectionMethod.ITEMSTACK_BUKKITMIRROR.run(null, nmsItem);
-        }
+        NBT.modify(item, consumer::accept);
+        return item;
     }
 
     public static class ByteArrayDataOutputStream implements ByteArrayDataOutput {

@@ -45,11 +45,8 @@ check-compatible:
 
 # 是否与相关插件进行交互
 dependencies:
-  # 非 Paper 服务端（或非常旧的 Paper 服务端）通过 ProtocolLib 修改界面标题，实现在菜单标题使用 MiniMessage
+  # 通过 ProtocolLib 将菜单标题作为富文本发送给 1.12 客户端
   ProtocolLib: true
-
-# 收纳袋图标最多显示的物品数量
-bundle-max-slots: 7
 
 default:
   title: '未命名邮件'
@@ -58,15 +55,11 @@ preset-icons:
   # default 为默认图标，必须要有默认图标
   default:
     display: '默认'
-    item: BUNDLE
+    item: FEATHER
   example:
     display: '示例1'
-    # 使用 MythicMobs 物品作为图标 (草稿菜单显示mm物品名，收件箱发件箱中仅使用物品、CustomModelData、附魔、染色数据，不使用名字和 Lore)
+    # 使用 MythicMobs 物品作为图标，收件箱和发件箱会替换其名字和 Lore
     item: mythic-示例
-  example1:
-    display: '示例2'
-    # 使用 ItemsAdder 物品作为图标，显示策略同 MythicMobs 图标
-    item: itemsadder-示例
 
 # 各权限发邮件所需要花费的金币
 # 权限为 sweetmail.price.键，如 sweetmail.price.default
@@ -135,7 +128,7 @@ attachments:
     lore: []
     claimed-message: '&7[&e&l邮件&7]&a 你通过领取附件获得了&e %money% &a金币'
   command:
-    material: COMMAND_BLOCK
+    material: COMMAND
     display: '控制台命令附件'
     lore: []
 
@@ -147,11 +140,3 @@ book:
   open-for-draft: true
   # 是否允许默认的书本实现，在左键点击收件箱、发件箱的邮件图标时，打开书与笔预览
   open-for-mail: true
-  # 是否使用过时的书本实现（该选项在 1.15+ 有效，在更低的版本开启将会报错）
-  # 如果发现书与笔界面无法打开，请开启该选项
-  # - 关闭该选项，则使用 adventure-platform-bukkit 的书本实现，完全支持 MiniMessage，但新版本可能不可用
-  # - 开启该选项，则使用服务端自带的书本实现，不完全支持 MiniMessage（点击、悬停显示等不受支持），但相对稳定
-  use-legacy-book: false
-
-# 在 Paper 服务端中，菜单标题 <offset:> 变量的偏移符所用字体
-offset-font: 'mrxiaom:sweetmail'

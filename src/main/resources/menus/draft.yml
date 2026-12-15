@@ -12,7 +12,7 @@ ignored: []
 # 必选物品
 items:
   接:
-    material: PLAYER_HEAD
+    material: 'SKULL_ITEM:3'
     display: '&e&l接收者'
     lore:
       - ''
@@ -61,7 +61,7 @@ items:
       - '&a左键 拖入书与笔&7 | &f设置内容'
       - '&b右键&7 | &f查看'
   高:
-    material: COMMAND_BLOCK
+    material: COMMAND
     redirect: 黑
     display: '&e&l高级设置'
     lore:
@@ -79,7 +79,7 @@ items:
       - ''
       - '&a左键&7 | &f执行操作'
   发:
-    material: ENDER_EYE
+    material: EYE_OF_ENDER
     display: '&a&l发送邮件'
     lore:
       - ''
@@ -101,19 +101,13 @@ items:
 # 非必选物品
 other-items:
   黑:
-    material: BLACK_STAINED_GLASS_PANE
-    #custom-model: 10000
+    material: 'STAINED_GLASS_PANE:15'
     display: '&0'
   例:
-    # 必选，物品材质，可以用原版，也可以
-    # 原版物品ID#CustomModelData 增加CMD
+    # 必选，可填写原版材质、带数据值的材质或以下物品来源
     # mythic- 开头使用 MythicMobs 物品
-    # itemsadder- 开头使用 ItemsAdder 物品
     # head-base64- 开头使用 base64 材质头颅，你可以从网站 https://minecraft-heads.com/ 获取头颅
-    # craftengine- 开头使用 CraftEngine 物品
-    material: 'STONE#10000'
-    # 添加一个 CustomModelData，会覆盖 material 指定的数值
-    custom-model: 10001
+    material: 'WOOL:15'
     # 可选，添加一个耐久1附魔与隐藏附魔flag，使得物品具有附魔光泽
     glow: true
     # 可选，物品名

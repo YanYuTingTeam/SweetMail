@@ -1,3 +1,4 @@
+import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import top.mrxiaom.gradle.LibraryHelper
 import java.util.Locale
 
@@ -44,8 +45,6 @@ allprojects {
         maven("https://repo.rosewooddev.io/repository/public/")
         maven("https://libraries.minecraft.net/")
         maven("https://r.irepo.space/maven/")
-        maven("https://repo.momirealms.net/releases/")
-        maven("https://maven.devs.beer/")
     }
 
     tasks.withType<JavaCompile>().configureEach {
@@ -57,48 +56,52 @@ allprojects {
 }
 
 val base = LibraryHelper(project)
+val adventureModules = listOf("api", "text-minimessage", "text-serializer-gson", "text-serializer-json-legacy-impl", "text-serializer-legacy")
+    .map { "net.kyori:adventure-$it:4.25.0" }
+val privateAdventure = configurations.create("privateAdventure") {
+    isCanBeConsumed = false
+    exclude(group = "org.jetbrains", module = "annotations")
+    exclude(group = "com.google.auto.service", module = "auto-service-annotations")
+}
+val packagePrivateAdventure = tasks.register<ShadowJar>("packagePrivateAdventure") {
+    configurations.set(listOf(privateAdventure))
+    archiveClassifier.set("adventure-runtime")
+    // Keep the server's Gson signatures in Bukkit-facing code and bundled hooks.
+    relocate("com.google.gson", "top.mrxiaom.sweetmail.libs.gson")
+    mergeServiceFiles()
+}
 
 @Suppress("VulnerableLibrariesLocal")
 dependencies {
     // Minecraft
-    compileOnly("org.spigotmc:spigot-api:1.20-R0.1-SNAPSHOT")
-    compileOnly("com.mojang:authlib:2.1.28")
+    compileOnly("org.spigotmc:spigot-api:1.12.2-R0.1-SNAPSHOT")
+    compileOnly("com.mojang:authlib:1.5.25")
 
     // API
-    compileOnly("net.milkbowl.vault:VaultAPI:1.7")
-    compileOnly("dev.lone:api-itemsadder:4.0.10")
+    compileOnly("net.milkbowl.vault:VaultAPI:1.7") { isTransitive = false }
 
     // Dependency Plugins
-    compileOnly("me.clip:placeholderapi:2.12.2")
-    compileOnly("com.github.MascusJeoraly:LanguageUtils:1.9")
-    compileOnly("com.github.dmulloy2:ProtocolLib:5.3.0")
-    compileOnly("pers.neige.neigeitems:NeigeItems:1.21.145")
+    compileOnly("me.clip:placeholderapi:2.11.6") { isTransitive = false }
+    compileOnly("com.github.MascusJeoraly:LanguageUtils:1.9") { isTransitive = false }
+    compileOnly("com.github.dmulloy2:ProtocolLib:4.8.0") { isTransitive = false }
+    compileOnly("pers.neige.neigeitems:NeigeItems:1.21.145") { isTransitive = false }
 
-    // MythicMobs 4 and 5
-    compileOnly("io.lumine:Mythic-Dist:4.13.0")
-    compileOnly("io.lumine:Mythic:5.6.2")
-    compileOnly("io.lumine:LumineUtils:1.20-SNAPSHOT")
+    compileOnly("io.lumine:Mythic-Dist:4.13.0") { isTransitive = false }
 
-    // CraftEngine
-    compileOnly("net.momirealms:craft-engine-core:26.9.1")
-    compileOnly("net.momirealms:craft-engine-bukkit:26.9.1")
-
-    compileOnly(files("gradle/wrapper/stub-rt.jar")) // sun.misc.Unsafe
     compileOnly(base.depend.annotations)
+    compileOnly("org.jspecify:jspecify:1.0.0")
 
     base.library("org.slf4j:slf4j-api:2.0.16")
     base.library(base.depend.HikariCP)
-    base.library(LibraryHelper.adventure("4.25.0", listOf(
-        "api", "text-minimessage", "text-serializer-gson", "text-serializer-legacy"
-    )))
+    adventureModules.forEach { add(privateAdventure.name, it) }
+    add(privateAdventure.name, "com.google.code.gson:gson:2.10.1")
+    compileOnly("com.google.code.gson:gson:2.8.0")
+    implementation(files(packagePrivateAdventure.flatMap { it.archiveFile }))
 
     // Shadow Dependency
     implementation("de.tr7zw:item-nbt-api:2.16.2")
-    implementation("com.github.technicallycoded:FoliaLib:0.4.4") { isTransitive = false }
     implementation(base.depend.EvalEx)
     implementation(base.resolver.lite)
-    implementation(project(":v1_7_R4"))
-    implementation(project(":paper"))
 }
 
 buildConfig {
@@ -115,9 +118,10 @@ buildConfig {
 tasks {
     shadowJar {
         configurations.add(project.configurations.runtimeClasspath.get())
+        relocate("net.kyori", "top.mrxiaom.sweetmail.libs.kyori")
+        mergeServiceFiles()
         mapOf(
             "de.tr7zw.changeme.nbtapi" to "nbtapi",
-            "com.tcoded.folialib" to "folialib",
             "com.ezylang.evalex" to "evalex",
             "top.mrxiaom.pluginbase.resolver" to "resolver",
         ).forEach { (original, target) ->
@@ -136,12 +140,12 @@ tasks {
         dependsOn(copyTask)
     }
     processResources {
+        inputs.property("releaseBuild", isRelease)
         duplicatesStrategy = DuplicatesStrategy.INCLUDE
         from("LICENSE")
         from(sourceSets.main.get().resources.srcDirs) {
             expand(
-                "version" to if (isRelease) version else ("$version-unstable"),
-                "libraries" to base.addedLibrariesYAML.joinToString("\n"),
+                "version" to if (isRelease) version else "$version-unstable",
             )
             include("plugin.yml")
         }

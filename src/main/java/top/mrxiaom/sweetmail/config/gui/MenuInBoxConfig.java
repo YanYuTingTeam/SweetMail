@@ -2,6 +2,7 @@ package top.mrxiaom.sweetmail.config.gui;
 
 import com.google.common.collect.Lists;
 import de.tr7zw.changeme.nbtapi.NBT;
+import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.MemoryConfiguration;
@@ -25,7 +26,6 @@ import top.mrxiaom.sweetmail.database.entry.MailWithStatus;
 import top.mrxiaom.sweetmail.depend.PAPI;
 import top.mrxiaom.sweetmail.func.AbstractPluginHolder;
 import top.mrxiaom.sweetmail.gui.IGui;
-import top.mrxiaom.sweetmail.utils.ItemStackUtil;
 import top.mrxiaom.sweetmail.utils.ListX;
 import top.mrxiaom.sweetmail.utils.Pair;
 import top.mrxiaom.sweetmail.utils.Util;
@@ -130,9 +130,9 @@ public class MenuInBoxConfig extends AbstractMenuConfig<MenuInBoxConfig.Gui> {
             case "发":
                 return iconOut.generateIcon(gui, target);
             case "上":
-                return iconPrevPage.generateIcon(gui, target);
+                return gui.pageIcon(iconPrevPage, target, true);
             case "下":
-                return iconNextPage.generateIcon(gui, target);
+                return gui.pageIcon(iconNextPage, target, false);
             case "领":
                 String targetKey = plugin.getPlayerKey(target);
                 if (plugin.getMailDatabase().hasUnUsed(targetKey)) {
@@ -148,7 +148,7 @@ public class MenuInBoxConfig extends AbstractMenuConfig<MenuInBoxConfig.Gui> {
                 ListX<MailWithStatus> inBox = gui.getInBox();
                 if (iconIndex >= 0 && iconIndex < inBox.size()) {
                     MailWithStatus mail = inBox.get(iconIndex);
-                    ItemStack icon = ItemStackUtil.resolveBundle(target, mail.generateIcon(gui.getPlayer()), mail.attachments);
+                    ItemStack icon = mail.generateIcon(gui.getPlayer());
                     String sender = mail.senderDisplay.trim().isEmpty()
                             ? Util.getPlayerName(mail.sender) : mail.senderDisplay;
                     String receiver = mail.receivers.size() == 1
@@ -208,6 +208,23 @@ public class MenuInBoxConfig extends AbstractMenuConfig<MenuInBoxConfig.Gui> {
 
         public ListX<MailWithStatus> getInBox() {
             return inBox;
+        }
+
+        private boolean hasNextPage(int maxPage) {
+            if (maxPage > 0) return page < maxPage;
+            int pageSize = getSlotsCount();
+            return pageSize > 0 && inBox.size() == pageSize;
+        }
+
+        private ItemStack pageIcon(Icon icon, Player target, boolean previous) {
+            int maxPage = inBox.getMaxPage(getSlotsCount());
+            boolean hasNext = hasNextPage(maxPage);
+            if (previous ? page <= 1 : !hasNext) return new ItemStack(Material.AIR);
+            return icon.generateIcon(this, target,
+                    Pair.of("%page%", page),
+                    Pair.of("%max_page%", maxPage > 0 ? maxPage : "?"),
+                    Pair.of("%prev_page%", Math.max(1, page - 1)),
+                    Pair.of("%next_page%", hasNext ? page + 1 : page));
         }
 
         public void refreshInbox() {
@@ -349,7 +366,7 @@ public class MenuInBoxConfig extends AbstractMenuConfig<MenuInBoxConfig.Gui> {
                 case "下": {
                     if (!click.isShiftClick() && click.isLeftClick()) {
                         int maxPage = inBox.getMaxPage(getSlotsCount());
-                        if (maxPage > 0 && page >= maxPage) return;
+                        if (!hasNextPage(maxPage)) return;
                         loading = true;
                         page++;
                         open();

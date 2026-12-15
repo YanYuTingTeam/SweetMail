@@ -41,16 +41,13 @@ jobs:
           name: ${{ github.event.repository.name }} ${{ github.event.release.tag_name }}
           version: ${{ github.event.release.tag_name }}
           loaders: |-
-            folia
-            purpur
             paper
             spigot
             bukkit
-          game-versions: 1.8 - 26.1
-          # CraftEngine, PlaceholderAPI
+          game-versions: 1.12 - 1.12.2
+          # PlaceholderAPI
           dependencies: |-
             [
-              {"project_id": "tRX6FMfQ", "dependency_type": "optional"},
               {"project_id": "lKEzGugV", "dependency_type": "optional"}
             ]
           files: out/${{ github.event.repository.name }}-${{ github.event.release.tag_name }}-plugin.jar
