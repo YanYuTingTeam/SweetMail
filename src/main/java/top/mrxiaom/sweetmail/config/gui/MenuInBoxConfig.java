@@ -219,7 +219,7 @@ public class MenuInBoxConfig extends AbstractMenuConfig<MenuInBoxConfig.Gui> {
         private ItemStack pageIcon(Icon icon, Player target, boolean previous) {
             int maxPage = inBox.getMaxPage(getSlotsCount());
             boolean hasNext = hasNextPage(maxPage);
-            if (previous ? page <= 1 : !hasNext) return new ItemStack(Material.AIR);
+            if (previous && page <= 1) return new ItemStack(Material.AIR);
             return icon.generateIcon(this, target,
                     Pair.of("%page%", page),
                     Pair.of("%max_page%", maxPage > 0 ? maxPage : "?"),
